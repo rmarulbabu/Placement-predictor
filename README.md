@@ -1,5 +1,7 @@
 # AI Student Placement Predictor
 
+**Live demo:** https://placement-predictor-qxjp.onrender.com (free tier — first load after idle may take ~50 seconds)
+
 A Flask web app that predicts whether a student is likely to be placed, using a Random Forest model trained on academic and skill data. Along with the prediction, it shows a placement probability, readiness scores, strengths and weak areas, recommended companies and job role, an expected salary estimate, and a 4-week improvement roadmap.
 
 ## Features
