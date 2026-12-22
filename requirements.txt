@@ -5,3 +5,4 @@ numpy>=1.24
 # newer versions cannot unpickle it. Retrain with train_model.py before upgrading.
 scikit-learn==1.8.0
 joblib>=1.3
+gunicorn>=22.0
