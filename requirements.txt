@@ -1,0 +1,7 @@
+Flask>=3.0
+pandas>=2.0
+numpy>=1.24
+# Pinned: placement_model.pkl was trained with scikit-learn 1.8.0 and
+# newer versions cannot unpickle it. Retrain with train_model.py before upgrading.
+scikit-learn==1.8.0
+joblib>=1.3

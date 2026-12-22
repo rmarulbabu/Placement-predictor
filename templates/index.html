@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Student Placement Predictor</title>
+
+    <!-- Google Font: Poppins (falls back to system fonts if offline) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="wrapper">
+        <div class="card">
+            <!-- Header -->
+            <header class="card-header">
+                <span class="pill">AI &middot; Machine Learning</span>
+                <h1>AI Student Placement Predictor</h1>
+                <p class="subtitle">Predict your placement chances using Machine Learning.</p>
+                {% if accuracy %}
+                <div class="accuracy-chip">Model Accuracy &middot; {{ accuracy }}%</div>
+                {% endif %}
+            </header>
+
+            <!-- Input form -->
+            <form action="/predict" method="POST" class="predict-form">
+                <div class="field">
+                    <label for="student_name">Student Name</label>
+                    <input type="text" id="student_name" name="student_name"
+                           placeholder="e.g. Priya Sharma" required>
+                </div>
+
+                <div class="grid">
+                    <div class="field">
+                        <label for="cgpa">CGPA</label>
+                        <input type="number" id="cgpa" name="cgpa" step="0.01"
+                               min="0" max="10" placeholder="0 - 10" required>
+                    </div>
+                    <div class="field">
+                        <label for="aptitude">Aptitude Score</label>
+                        <input type="number" id="aptitude" name="aptitude"
+                               min="0" max="100" placeholder="0 - 100" required>
+                    </div>
+                </div>
+
+                <div class="grid">
+                    <div class="field">
+                        <label for="communication">Communication Score</label>
+                        <input type="number" id="communication" name="communication"
+                               min="0" max="100" placeholder="0 - 100" required>
+                    </div>
+                    <div class="field">
+                        <label for="projects">Projects Completed</label>
+                        <input type="number" id="projects" name="projects"
+                               min="0" max="20" placeholder="e.g. 3" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="internships">Internships Completed</label>
+                    <input type="number" id="internships" name="internships"
+                           min="0" max="10" placeholder="e.g. 1" required>
+                </div>
+
+                <!-- Additional profile details (added features) -->
+                <div class="grid">
+                    <div class="field">
+                        <label for="department">Department</label>
+                        <input type="text" id="department" name="department"
+                               placeholder="e.g. CSE" required>
+                    </div>
+                    <div class="field">
+                        <label for="year_of_study">Year of Study</label>
+                        <input type="number" id="year_of_study" name="year_of_study"
+                               min="1" max="5" placeholder="1 - 4" required>
+                    </div>
+                </div>
+
+                <div class="grid">
+                    <div class="field">
+                        <label for="tenth_percentage">10th Percentage</label>
+                        <input type="number" id="tenth_percentage" name="tenth_percentage"
+                               step="0.01" min="0" max="100" placeholder="0 - 100" required>
+                    </div>
+                    <div class="field">
+                        <label for="twelfth_percentage">12th Percentage</label>
+                        <input type="number" id="twelfth_percentage" name="twelfth_percentage"
+                               step="0.01" min="0" max="100" placeholder="0 - 100" required>
+                    </div>
+                </div>
+
+                <div class="grid">
+                    <div class="field">
+                        <label for="programming_skill">Programming Skill (0&ndash;100)</label>
+                        <input type="number" id="programming_skill" name="programming_skill"
+                               min="0" max="100" placeholder="0 - 100" required>
+                    </div>
+                    <div class="field">
+                        <label for="dsa_skill">DSA Skill (0&ndash;100)</label>
+                        <input type="number" id="dsa_skill" name="dsa_skill"
+                               min="0" max="100" placeholder="0 - 100" required>
+                    </div>
+                </div>
+
+                <div class="grid">
+                    <div class="field">
+                        <label for="certifications">Certifications Completed</label>
+                        <input type="number" id="certifications" name="certifications"
+                               min="0" max="50" placeholder="e.g. 2" required>
+                    </div>
+                    <div class="field">
+                        <label for="hackathons">Hackathons Participated</label>
+                        <input type="number" id="hackathons" name="hackathons"
+                               min="0" max="50" placeholder="e.g. 1" required>
+                    </div>
+                </div>
+
+                <div class="grid">
+                    <div class="field">
+                        <label for="github_portfolio">GitHub Portfolio</label>
+                        <select id="github_portfolio" name="github_portfolio" required>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="resume_uploaded">Resume Uploaded</label>
+                        <select id="resume_uploaded" name="resume_uploaded" required>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="predict-btn">Predict Placement</button>
+            </form>
+
+            <!-- Result card (shown only after a prediction) -->
+            {% if show_result %}
+            <section class="result-card">
+                <div class="result-top">
+                    <div>
+                        <p class="result-name-label">Result for</p>
+                        <h2 class="result-name">{{ student_name }}</h2>
+                    </div>
+                    <span class="badge {{ 'badge-success' if is_placed else 'badge-danger' }}">
+                        {{ prediction_label }}
+                    </span>
+                </div>
+
+                <!-- Probability -->
+                <div class="prob-block">
+                    <div class="prob-head">
+                        <span>Placement Probability</span>
+                        <strong>{{ probability }}%</strong>
+                    </div>
+                    <div class="prob-track">
+                        <div class="prob-fill {{ 'fill-success' if is_placed else 'fill-danger' }}"
+                             style="width: {{ probability }}%;"></div>
+                    </div>
+                </div>
+
+                <!-- Companies -->
+                <div class="result-section">
+                    <h3>Recommended Companies</h3>
+                    {% if no_company_match %}
+                        <p class="soft-note">{{ companies[0] }}</p>
+                    {% else %}
+                        <div class="badge-row">
+                            {% for company in companies %}
+                                <span class="chip chip-company">{{ company }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Skills -->
+                <div class="result-section">
+                    <h3>Skills to Improve</h3>
+                    <div class="badge-row">
+                        {% for skill in skills %}
+                            <span class="chip chip-skill">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== Premium Analytics Dashboard (added features) ===== -->
+            <section class="dashboard">
+
+                <!-- Overview -->
+                <div class="dash-card">
+                    <div class="dash-card-head">
+                        <h3>Placement Dashboard</h3>
+                        <span class="level-badge {{ level_class }}">{{ level_label }}</span>
+                    </div>
+                    <div class="stat-grid">
+                        <div class="stat"><span class="stat-label">Student</span><span class="stat-value">{{ student_name }}</span></div>
+                        <div class="stat"><span class="stat-label">Department</span><span class="stat-value">{{ department }}</span></div>
+                        <div class="stat"><span class="stat-label">Prediction</span><span class="stat-value">{{ prediction_label }}</span></div>
+                        <div class="stat"><span class="stat-label">Probability</span><span class="stat-value">{{ probability }}%</span></div>
+                        <div class="stat"><span class="stat-label">Model Accuracy</span><span class="stat-value">{{ accuracy }}%</span></div>
+                        <div class="stat"><span class="stat-label">Confidence</span><span class="stat-value">{{ confidence }}%</span></div>
+                        <div class="stat"><span class="stat-label">Expected Package</span><span class="stat-value">{{ salary }}</span></div>
+                        <div class="stat"><span class="stat-label">Recommended Role</span><span class="stat-value">{{ job_role }}</span></div>
+                    </div>
+                </div>
+
+                <!-- Readiness progress bars -->
+                <div class="dash-card">
+                    <h3>Readiness Scores</h3>
+                    <div class="readiness">
+                        {% for r in readiness %}
+                        <div class="readiness-item">
+                            <div class="readiness-head"><span>{{ r.label }}</span><strong>{{ r.value }}%</strong></div>
+                            <div class="bar-track"><div class="bar-fill" style="width: {{ r.value }}%;"></div></div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Strengths & Weak areas -->
+                <div class="dash-split">
+                    <div class="dash-card">
+                        <h3>Strengths</h3>
+                        <ul class="analysis-list good">
+                            {% for s in strengths %}<li>{{ s }}</li>{% endfor %}
+                        </ul>
+                    </div>
+                    <div class="dash-card">
+                        <h3>Weak Areas</h3>
+                        <ul class="analysis-list bad">
+                            {% for w in weaknesses %}<li>{{ w }}</li>{% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Skill recommendations -->
+                <div class="dash-card">
+                    <h3>Skill Recommendations</h3>
+                    <div class="badge-row">
+                        {% for s in skill_recs %}<span class="chip chip-skill">{{ s }}</span>{% endfor %}
+                    </div>
+                </div>
+
+                <!-- Career roadmap -->
+                <div class="dash-card">
+                    <h3>4-Week Career Roadmap</h3>
+                    <div class="roadmap">
+                        {% for step in roadmap %}
+                        <div class="roadmap-step">
+                            <span class="week-tag">Week {{ step.week }}</span>
+                            <span class="week-task">{{ step.task }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </section>
+            {% endif %}
+
+            <!-- Footer -->
+            <footer class="card-footer">
+                <p>&copy; 2026 AI Student Placement Predictor</p>
+                <p class="muted">Developed using Flask + Machine Learning</p>
+            </footer>
+        </div>
+    </main>
+</body>
+</html>
